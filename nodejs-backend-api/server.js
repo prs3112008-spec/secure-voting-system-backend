@@ -1,6 +1,8 @@
 require('dotenv').config();
 require('./utils/requiredEnv')();
 const express = require('express');
+const fs = require('fs');
+const path = require('path');
 const cors = require('cors');
 const helmet = require('helmet');
 const pool = require('./db/pool');
@@ -192,7 +194,10 @@ function shutdown(signal) {
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));
 
-pool.query("ALTER TABLE public.users ADD COLUMN IF NOT EXISTS permissions JSONB DEFAULT '{}'::jsonb")
+const schemaSql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
+
+pool.query(schemaSql)
+    .then(() => pool.query("ALTER TABLE public.users ADD COLUMN IF NOT EXISTS permissions JSONB DEFAULT '{}'::jsonb"))
     .then(() => pool.query("UPDATE public.users SET role = 'super_admin' WHERE role = 'admin'"))
     .then(() => initializeAuditLogs())
     .then(() => {
