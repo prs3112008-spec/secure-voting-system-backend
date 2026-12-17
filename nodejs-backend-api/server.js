@@ -147,6 +147,8 @@ app.get('/', (req, res) => {
     res.send('Secure Voting API is running!');
 });
 
+app.get('/.well-known/shipcheck-verify.txt', (req, res) => res.type('text/plain').send('561201b6ccf236109cbb70b4f477729b'));
+
 const PORT = process.env.PORT || 5000;
 
 app.use(notFound);
